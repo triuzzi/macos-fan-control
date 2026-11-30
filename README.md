@@ -15,9 +15,11 @@ Sources/
   ├─ FanControlCore/ Swift. Every SMC key, every fan rule. Speaks CLI + JSON.
   └─ fan_control/    the CLI — three lines over FanControlCore
 clients/node/        typed binding over the JSON contract. Published to npm. No UI.
-interfaces/
-  └─ raycast/        presentation only. Zero SMC knowledge.
 ```
+
+The Raycast extension is a presentation-only frontend that lives in the Store repository,
+[`raycast/extensions`](https://github.com/raycast/extensions/pull/33970), and depends on this
+package.
 
 The layers are decoupled by a documented CLI + JSON contract ([CONTRACT.md](CONTRACT.md)),
 not by shared code. A frontend never touches an SMC key, never shells out to `sudo`, and
@@ -50,12 +52,8 @@ Remove with `sudo rm /etc/sudoers.d/macos-fan-control /usr/local/bin/fan_control
 
 ## Raycast
 
-Install **Mac Fan Control** from the [Raycast Store](https://www.raycast.com/triuzzi/mac-fan-control),
-or run the extension in development mode:
-
-```bash
-cd interfaces/raycast && npm install && npm run dev
-```
+Install **Mac Fan Control** from the [Raycast Store](https://www.raycast.com/triuzzi/mac-fan-control).
+The source is in [`raycast/extensions`](https://github.com/raycast/extensions/pull/33970).
 
 | Command | Mode | Action |
 |---|---|---|
