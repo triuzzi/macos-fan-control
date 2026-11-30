@@ -3,3 +3,4 @@ dist
 .DS_Store
 raycast-env.d.ts
 core/fan_control
+.build/

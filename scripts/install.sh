@@ -10,9 +10,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [[ "$(id -u)" == "0" ]] || { echo "must run as root" >&2; exit 1; }
 [[ -n "$USER_NAME" ]] || { echo "cannot determine user; set TARGET_USER_OVERRIDE" >&2; exit 1; }
 
-make -C "$ROOT/core" >/dev/null
+swift build -c release --package-path "$ROOT"
 install -o root -g wheel -m 0755 -d "$DIR"
-install -o root -g wheel -m 0755 "$ROOT/core/fan_control" "$BINARY"
+install -o root -g wheel -m 0755 "$ROOT/.build/release/fan_control" "$BINARY"
 
 [[ "$(stat -f '%Su' "$DIR")" == "root" ]] || { echo "$DIR is not root-owned, refusing sudoers rule" >&2; exit 1; }
 [[ "$(stat -f '%OLp' "$DIR")" == "755" ]] || { echo "$DIR is group or world writable, refusing sudoers rule" >&2; exit 1; }

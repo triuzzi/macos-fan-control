@@ -1,7 +1,7 @@
 # macos-fan-control
 
-Read and force **Apple Silicon fan speed** through the SMC. All logic lives in a C core;
-Raycast is just one frontend.
+Read and force **Apple Silicon fan speed** through the SMC. All logic lives in a Swift
+package; Raycast is just one frontend.
 
 ![Apple Silicon](https://img.shields.io/badge/apple%20silicon-required-black)
 ![Raycast](https://img.shields.io/badge/raycast-extension-red)
@@ -11,8 +11,9 @@ Raycast is just one frontend.
 ## Architecture
 
 ```
-core/                C. Every SMC key, every fan rule. Speaks CLI + JSON.
-  └─ fan_control     also the CLI — no separate binary
+Sources/
+  ├─ FanControlCore/ Swift. Every SMC key, every fan rule. Speaks CLI + JSON.
+  └─ fan_control/    the CLI — three lines over FanControlCore
 clients/node/        typed binding over the JSON contract. Published to npm. No UI.
 interfaces/
   └─ raycast/        presentation only. Zero SMC knowledge.
@@ -33,7 +34,8 @@ cd macos-fan-control
 sudo ./scripts/install.sh
 ```
 
-`install.sh` builds the core, installs it root-owned in `/usr/local/bin`, and adds one
+`install.sh` runs `swift build -c release`, installs the binary root-owned in
+`/usr/local/bin`, and adds one
 scoped sudoers rule so a frontend can change fan speed without a password prompt:
 
 ```
