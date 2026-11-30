@@ -1,6 +1,6 @@
 # Contract
 
-The boundary between `core/` and any frontend. Frontends depend on this, never on core internals.
+The boundary between the core and any frontend. Frontends depend on this, never on core internals.
 
 ## Invocation
 
