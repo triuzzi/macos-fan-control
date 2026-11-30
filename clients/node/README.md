@@ -7,6 +7,9 @@ It is a thin, dependency-free binding over the core's documented CLI + JSON cont
 ([CONTRACT.md](https://github.com/triuzzi/macos-fan-control/blob/main/CONTRACT.md)). It knows
 no SMC keys: it runs the core and returns typed results.
 
+Works with core 1.x and 2.x alike: 2.0.0 rewrote the core in Swift, and the CLI, the JSON and
+the exit codes are unchanged, so this package did not need to change.
+
 ## Install
 
 ```sh
