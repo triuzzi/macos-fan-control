@@ -213,16 +213,30 @@ func spawnWatcher(_ watch: Watch, count: Int) throws -> Int32 {
   defer { posix_spawnattr_destroy(&attributes) }
   posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSID | POSIX_SPAWN_CLOEXEC_DEFAULT))
 
-  var arguments = [
-    "fan_control", "__watch", watch.kind == .cool ? "cool" : "trigger", String(count),
-    String(watch.percent), String(watch.below), String(watch.ceiling), String(watch.on),
-    String(watch.sensor), watch.holding ? "1" : "0",
-  ].map { strdup($0) }
-  arguments.append(nil)
-  defer { for argument in arguments where argument != nil { free(argument) } }
+  // Built as a typed array before mapping: inferring the element type from the
+  // ternaries and the `strdup` map at once exceeds the type checker's budget on
+  // older toolchains (Xcode 26.4 fails with "unable to type-check this
+  // expression in reasonable time").
+  let stringArguments: [String] = [
+    "fan_control",
+    "__watch",
+    watch.kind == .cool ? "cool" : "trigger",
+    String(count),
+    String(watch.percent),
+    String(watch.below),
+    String(watch.ceiling),
+    String(watch.on),
+    String(watch.sensor),
+    watch.holding ? "1" : "0",
+  ]
+  var rawArguments: [UnsafeMutablePointer<CChar>?] = stringArguments.map {
+    strdup($0)
+  }
+  rawArguments.append(nil)
+  defer { for argument in rawArguments where argument != nil { free(argument) } }
 
   var pid: pid_t = 0
-  let result = posix_spawn(&pid, executablePath(), &fileActions, &attributes, &arguments, environ)
+  let result = posix_spawn(&pid, executablePath(), &fileActions, &attributes, &rawArguments, environ)
   guard result == 0 else { throw CommandFailure.runtime("cannot start the watcher") }
   return pid
 }
